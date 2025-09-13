@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Data Management</title>
+    <!-- Inter font and Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Inter', 'sans-serif'],
+                    },
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        input:focus, button:focus, select:focus, textarea:focus {
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(59, 130, 246, 0.5);
+        }
+    </style>
+</head>
+<body class="bg-gray-100 min-h-screen flex justify-center items-center py-8 px-4">
+    <div class="bg-white shadow-2xl rounded-2xl p-8 w-full md:max-w-4xl lg:max-w-5xl">
+        
+        <!-- Main Student Data Entry Page -->
+        <div id="student-data-page" class="">
+            <div class="text-center mb-6">
+                <h2 id="spreadsheet-title" class="text-xl font-bold text-gray-700 mb-2">...</h2>
+                <h1 class="text-4xl font-extrabold text-gray-900 mb-2">Student Records</h1>
+                <p class="text-gray-600">Easily add new student information to your spreadsheet.</p>
+            </div>
+
+            <!-- Dashboard Stats Section -->
+            <div id="dashboard-stats" class="grid grid-cols-1 md:grid-cols-2 gap-4 mb-8">
+                <div class="bg-blue-50 border border-blue-200 rounded-xl p-4 shadow-sm flex flex-col items-center">
+                    <p class="text-sm font-medium text-blue-800">Latest Admission No.</p>
+                    <span id="latest-record" class="text-3xl font-bold text-blue-600">...</span>
+                </div>
+                <div class="bg-green-50 border border-green-200 rounded-xl p-4 shadow-sm flex flex-col items-center">
+                    <p class="text-sm font-medium text-green-800">Total Records</p>
+                    <span id="total-records" class="text-3xl font-bold text-green-600">...</span>
+                </div>
+            </div>
+
+            <!-- Main Form Section for Adding Students -->
+            <form id="student-form" class="space-y-6">
+                <h2 class="text-2xl font-semibold text-gray-800 border-b pb-4 mb-4">Add Student Details</h2>
+                
+                <!-- Sheet Selection -->
+                <div>
+                    <label for="sheetName" class="block text-sm font-medium text-gray-700">Select Sheet</label>
+                    <select id="sheetName" name="sheetName" required class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                        <option value="" selected disabled>Loading sheets...</option>
+                    </select>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    <!-- Admission No, Roll No, and Section Inputs -->
+                    <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-3 gap-4">
+                        <div>
+                            <label for="admissionNo" class="block text-sm font-medium text-gray-700">Admission No</label>
+                            <input type="text" id="admissionNo" name="Admission No" required class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                            <p id="admission-status" class="mt-1 text-sm font-medium"></p>
+                        </div>
+                        <div>
+                            <label for="rollNo" class="block text-sm font-medium text-gray-700">Roll No</label>
+                            <input type="text" id="rollNo" name="Roll No" required class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                        </div>
+                        <div>
+                            <label for="section" class="block text-sm font-medium text-gray-700">Section</label>
+                            <input type="text" id="section" name="Section" required class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                        </div>
+                    </div>
+
+                    <!-- Name and Gender Inputs -->
+                    <div>
+                        <label for="name" class="block text-sm font-medium text-gray-700">Name</label>
+                        <input type="text" id="name" name="Name" required class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                    </div>
+                    <div>
+                        <label for="gender" class="block text-sm font-medium text-gray-700">Gender</label>
+                        <select id="gender" name="Gender" required class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                            <option value="" selected disabled>Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                    </div>
+
+                    <!-- Father Name and Address Inputs -->
+                    <div>
+                        <label for="fatherName" class="block text-sm font-medium text-gray-700">Father Name</label>
+                        <input type="text" id="fatherName" name="Father Name" required class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                    </div>
+                    <div>
+                        <label for="address" class="block text-sm font-medium text-gray-700">Address</label>
+                        <input type="text" id="address" name="Address" class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                    </div>
+
+                    <!-- DoB and Contact No Inputs -->
+                    <div class="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-4">
+                        <div>
+                            <label for="dob" class="block text-sm font-medium text-gray-700">DoB</label>
+                            <input type="date" id="dob" name="DoB" class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                        </div>
+                        <div>
+                            <label for="contactNo" class="block text-sm font-medium text-gray-700">Contact No</label>
+                            <input type="tel" id="contactNo" name="Contact No" class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Action Buttons for Student Form -->
+                <div class="flex flex-col md:flex-row justify-center gap-4 pt-4">
+                    <button type="submit" id="submit-btn" class="w-full md:w-auto px-6 py-3 border border-transparent text-sm font-medium rounded-lg shadow-md text-white bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                        Submit Record
+                    </button>
+                    <button id="makePaymentBtn" type="button" class="w-full md:w-auto text-center px-6 py-3 border border-gray-300 text-sm font-medium rounded-lg shadow-md text-gray-700 bg-white hover:bg-gray-50 focus:ring-2 focus:ring-offset-2 focus:ring-gray-300 transition-colors">
+                        Make a Payment
+                    </button>
+                    <button id="viewRecordsBtn" type="button" class="w-full md:w-auto text-center px-6 py-3 border border-gray-300 text-sm font-medium rounded-lg shadow-md text-gray-700 bg-white hover:bg-gray-50 focus:ring-2 focus:ring-offset-2 focus:ring-gray-300 transition-colors">
+                        View All Records
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        <!-- Payment Search Page -->
+        <div id="payment-search-page" class="hidden">
+            <h2 class="text-4xl font-extrabold text-gray-900 mb-2 text-center">Payment Search</h2>
+            <p class="text-gray-600 mb-8 text-center">Search for a student to submit a payment.</p>
+
+            <div class="space-y-6">
+                <!-- Search Form -->
+                <form id="payment-search-form" class="flex flex-col md:flex-row items-end gap-4 p-6 bg-gray-50 rounded-xl shadow-sm">
+                    <div class="w-full">
+                        <label for="student-search-input" class="block text-sm font-medium text-gray-700">Student Admission No</label>
+                        <input type="text" id="student-search-input" required class="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                    </div>
+                    <button type="submit" id="search-btn" class="w-full md:w-auto px-6 py-3 border border-transparent text-sm font-medium rounded-lg shadow-md text-white bg-blue-600 hover:bg-blue-700 focus:ring-2 focus:ring-offset-2 focus:ring-blue-500 transition-colors">
+                        Search
+                    </button>
+                </form>
+
+                <!-- Search Results and Payment Form -->
+                <div id="search-results-section" class="space-y-6 hidden">
+                    <div id="search-results-div" class="bg-blue-50 border-l-4 border-blue-400 p-4 rounded-lg">
+                        <h3 class="text-lg font-semibold text-blue-800">Student Found!</h3>
+                        <p class="text-blue-700 mt-2">
+                            Admission No: <span id="student-admission-no" class="font-bold"></span><br>
+                            Name: <span id="student-name" class="font-bold"></span><br>
+                            Roll No: <span id="student-roll-no"></span><br>
+                            Section: <span id="student-section"></span><br>
+                            Sheet: <span id="student-sheet"></span><br>
+                            Father Name: <span id="student-father-name"></span>
+                        </p>
+                    </div>
+
+                    <form id="payment-form" class="space-y-4">
+                        <h3 class="text-2xl font-semibold text-gray-800 border-b pb-4 mb-4">Submit Payment</h3>
+                        
+                        <div>
+                            <label for="payment-month" class="block text-sm font-medium text-gray-700">Month</label>
+                            <select id="payment-month" name="paymentMonth" required class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                                <option value="" selected disabled>Select Month</option>
+                                <option value="January">January</option>
+                                <option value="February">February</option>
+                                <option value="March">March</option>
+                                <option value="April">April</option>
+                                <option value="May">May</option>
+                                <option value="June">June</option>
+                                <option value="July">July</option>
+                                <option value="August">August</option>
+                                <option value="September">September</option>
+                                <option value="October">October</option>
+                                <option value="November">November</option>
+                                <option value="December">December</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="payment-amount" class="block text-sm font-medium text-gray-700">Amount</label>
+                            <input type="number" id="payment-amount" name="paymentAmount" required class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                        </div>
+                        
+                        <div>
+                            <label for="payment-date" class="block text-sm font-medium text-gray-700">Payment Date</label>
+                            <input type="date" id="payment-date" name="paymentDate" required class="mt-1 block w-full px-4 py-2 bg-gray-50 border border-gray-300 rounded-lg shadow-sm focus:ring-blue-500 focus:border-blue-500 transition-colors">
+                        </div>
+                        
+                        <input type="hidden" id="hidden-admission-no" name="admissionNo">
+                        <input type="hidden" id="hidden-sheet-name" name="sheetName">
+                        
+                        <div class="flex justify-center">
+                            <button type="submit" id="payment-submit-btn" class="w-full md:w-auto px-6 py-3 border border-transparent text-sm font-medium rounded-lg shadow-md text-white bg-green-600 hover:bg-green-700 focus:ring-2 focus:ring-offset-2 focus:ring-green-500 transition-colors">
+                                Submit Payment
+                            </button>
+                        </div>
+                    </form>
+                </div>
+                
+                <div class="flex justify-center mt-8">
+                    <button id="go-back-btn" type="button" class="w-full md:w-auto text-center px-6 py-3 border border-gray-300 text-sm font-medium rounded-lg shadow-md text-gray-700 bg-white hover:bg-gray-50 focus:ring-2 focus:ring-offset-2 focus:ring-gray-300 transition-colors">
+                        Go Back
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- New Records Preview Page -->
+        <div id="preview-page" class="hidden">
+            <h2 class="text-4xl font-extrabold text-gray-900 mb-2 text-center">All Student Records</h2>
+            <p class="text-gray-600 mb-8 text-center">This section would display a list of all students.</p>
+            
+            <div id="records-container" class="bg-gray-50 p-6 rounded-xl">
+                <p class="text-gray-500 text-center">
+                    This is a placeholder for a list of all student records. <br>
+                    You would need to implement the code to fetch and display the data here.
+                </p>
+            </div>
+            
+            <div class="flex justify-center mt-8">
+                <button id="go-back-preview-btn" type="button" class="w-full md:w-auto text-center px-6 py-3 border border-gray-300 text-sm font-medium rounded-lg shadow-md text-gray-700 bg-white hover:bg-gray-50 focus:ring-2 focus:ring-offset-2 focus:ring-gray-300 transition-colors">
+                    Go Back
+                </button>
+            </div>
+        </div>
+
+        <!-- Shared Message Box -->
+        <div id="message-box" class="p-4 rounded-lg text-center font-medium hidden"></div>
+
+    </div>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            // CRITICAL: YOU MUST REPLACE THIS URL WITH THE ONE FROM YOUR OWN DEPLOYED GOOGLE APPS SCRIPT.
+            // Go to your Apps Script > Deploy > New deployment > Select type "Web app" > set access to "Anyone".
+            // Then copy the URL and paste it below.
+            const SCRIPT_URL = 'https://script.google.com/macros/s/AKfycbybjsCTdPCpo08RfLeiScNjltkcbJDT2zmuu_RogispSgIzFjcr6k0TGMJqgmEXsGrM/exec';
+
+            // --- Element References ---
+            const studentDataPage = document.getElementById('student-data-page');
+            const studentForm = document.getElementById('student-form');
+            const submitBtn = document.getElementById('submit-btn');
+            const sheetNameSelect = document.getElementById('sheetName');
+            const admissionNoInput = document.getElementById('admissionNo');
+            const admissionStatus = document.getElementById('admission-status');
+            const latestRecordDisplay = document.getElementById('latest-record');
+            const totalRecordsDisplay = document.getElementById('total-records');
+            const makePaymentBtn = document.getElementById('makePaymentBtn');
+            const viewRecordsBtn = document.getElementById('viewRecordsBtn');
+            const spreadsheetTitleDisplay = document.getElementById('spreadsheet-title');
+            
+            const paymentSearchPage = document.getElementById('payment-search-page');
+            const paymentSearchForm = document.getElementById('payment-search-form');
+            const studentSearchInput = document.getElementById('student-search-input');
+            const searchBtn = document.getElementById('search-btn');
+            const searchResultsSection = document.getElementById('search-results-section');
+            const studentNameDisplay = document.getElementById('student-name');
+            const studentAdmissionNoDisplay = document.getElementById('student-admission-no');
+            const studentRollNoDisplay = document.getElementById('student-roll-no');
+            const studentSectionDisplay = document.getElementById('student-section');
+            const studentFatherNameDisplay = document = document.getElementById('student-father-name');
+            const studentSheetDisplay = document = document.getElementById('student-sheet');
+            const paymentForm = document.getElementById('payment-form');
+            const paymentSubmitBtn = document.getElementById('payment-submit-btn');
+            const goBackBtn = document.getElementById('go-back-btn');
+            
+            const previewPage = document.getElementById('preview-page');
+            const goBackPreviewBtn = document.getElementById('go-back-preview-btn');
+            
+            const messageBox = document.getElementById('message-box');
+            
+            let messageTimeoutId = null;
+            let admissionCheckTimeout = null;
+
+            // --- Utility Functions ---
+
+            // Displays a temporary message box for user feedback
+            function showMessage(message, type = 'success') {
+                if (messageTimeoutId) {
+                    clearTimeout(messageTimeoutId);
+                }
+                messageBox.classList.remove('hidden', 'bg-red-100', 'text-red-700', 'bg-green-100', 'text-green-700');
+                if (type === 'success') {
+                    messageBox.classList.add('bg-green-100', 'text-green-700');
+                } else {
+                    messageBox.classList.add('bg-red-100', 'text-red-700');
+                }
+                messageBox.textContent = message;
+
+                messageTimeoutId = setTimeout(() => {
+                    messageBox.classList.add('hidden');
+                    messageBox.textContent = '';
+                }, 5000);
+            }
+            
+            // Sets the loading state for a button
+            function setLoading(button, isLoading, originalText) {
+                if (!button) return;
+                if (isLoading) {
+                    button.disabled = true;
+                    button.textContent = 'Processing...';
+                    button.classList.add('opacity-50', 'cursor-not-allowed');
+                } else {
+                    button.disabled = false;
+                    button.textContent = originalText;
+                    button.classList.remove('opacity-50', 'cursor-not-allowed');
+                }
+            }
+
+            // Toggles between the three main application pages
+            function showPage(pageId) {
+                studentDataPage.classList.add('hidden');
+                paymentSearchPage.classList.add('hidden');
+                previewPage.classList.add('hidden');
+                
+                if (pageId === 'student-data-page') {
+                    studentDataPage.classList.remove('hidden');
+                    paymentSearchForm.reset();
+                    searchResultsSection.classList.add('hidden');
+                } else if (pageId === 'payment-search-page') {
+                    paymentSearchPage.classList.remove('hidden');
+                } else if (pageId === 'preview-page') {
+                    previewPage.classList.remove('hidden');
+                }
+            }
+            
+            // --- Apps Script Fetch Functions ---
+
+            // Fetches and populates the dropdown with sheet names
+            const fetchAndPopulateSheetNames = async () => {
+                if (!sheetNameSelect) return;
+                try {
+                    const response = await fetch(`${SCRIPT_URL}?action=getSheetNames`);
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    const data = await response.json();
+                    sheetNameSelect.innerHTML = '';
+                    const placeholderOption = document.createElement('option');
+                    placeholderOption.value = '';
+                    placeholderOption.textContent = 'Select a sheet';
+                    placeholderOption.selected = true;
+                    placeholderOption.disabled = true;
+                    sheetNameSelect.appendChild(placeholderOption);
+
+                    if (data.status === 'success' && data.sheetNames.length > 0) {
+                        data.sheetNames.forEach(name => {
+                            const option = document.createElement('option');
+                            option.value = name;
+                            option.textContent = name;
+                            sheetNameSelect.appendChild(option);
+                        });
+                    } else {
+                        const option = document.createElement('option');
+                        option.value = '';
+                        option.textContent = 'No sheets found';
+                        option.disabled = true;
+                        sheetNameSelect.appendChild(option);
+                    }
+                } catch (error) {
+                    console.error('Error fetching sheet names:', error);
+                    showMessage('An error occurred while loading sheets. Please ensure the SCRIPT_URL is correct and the Apps Script is deployed as a Web App.', 'error');
+                }
+            };
+
+            // Fetches and displays the spreadsheet title
+            const fetchSpreadsheetTitle = async () => {
+                if (!spreadsheetTitleDisplay) return;
+                try {
+                    const response = await fetch(`${SCRIPT_URL}?action=getSpreadsheetTitle`);
+                    if (!response.ok) {
+                        throw new Error('Network response was not ok');
+                    }
+                    const data = await response.json();
+                    if (data.status === 'success') {
+                        spreadsheetTitleDisplay.textContent = `Connected to: "${data.title}"`;
+                    }
+                } catch (error) {
+                    console.error('Error fetching spreadsheet title:', error);
+                    spreadsheetTitleDisplay.textContent = `Failed to connect.`;
+                    spreadsheetTitleDisplay.classList.add('text-red-500');
+                }
+            };
+
+            // Fetches and displays dashboard statistics AND pre-populates the next admission number
+            const fetchDashboardStats = async () => {
+                if (!latestRecordDisplay || !totalRecordsDisplay) return;
+                try {
+                    const response = await fetch(`${SCRIPT_URL}?action=getDashboardStats`);
+                    const contentType = response.headers.get('Content-Type');
+
+                    if (!response.ok || !contentType || !contentType.includes('application/json')) {
+                        const errorText = await response.text();
+                        console.error('Server response was not valid JSON:', errorText);
+                        showMessage('Failed to load dashboard data. Please ensure your Apps Script is correctly deployed as a Web App.', 'error');
+                        return;
+                    }
+
+                    const data = await response.json();
+                    if (data.status === 'success') {
+                        // Update dashboard stats display
+                        latestRecordDisplay.textContent = data.highestAdmissionNo || 'N/A';
+                        totalRecordsDisplay.textContent = data.totalCount || 'N/A';
+
+                        // Pre-populate the next admission number for new entries
+                        if (data.highestAdmissionNo) {
+                            const lastNumber = parseInt(data.highestAdmissionNo, 10);
+                            if (!isNaN(lastNumber)) {
+                                admissionNoInput.value = lastNumber + 1;
+                            }
+                        }
+                    }
+                } catch (error) {
+                    console.error('Error fetching dashboard stats:', error);
+                    showMessage('An error occurred while fetching dashboard stats. Please check the console.', 'error');
+                }
+            };
+            
+            // --- Event Listeners and Initial Load ---
+            
+            // Load initial data on page load
+            await fetchAndPopulateSheetNames();
+            await fetchDashboardStats();
+            await fetchSpreadsheetTitle();
+
+            // Handles navigation to the payment search page
+            if (makePaymentBtn) {
+                makePaymentBtn.addEventListener('click', () => {
+                    showPage('payment-search-page');
+                });
+            }
+
+            // Handles navigation to the records preview page
+            if (viewRecordsBtn) {
+                viewRecordsBtn.addEventListener('click', () => {
+                    showPage('preview-page');
+                });
+            }
+
+            // Handles navigation back to the student data page
+            if (goBackBtn) {
+                goBackBtn.addEventListener('click', () => {
+                    showPage('student-data-page');
+                });
+            }
+
+            // Handles navigation back from the preview page
+            if (goBackPreviewBtn) {
+                goBackPreviewBtn.addEventListener('click', () => {
+                    showPage('student-data-page');
+                });
+            }
+
+            // Handles the search form submission for payments
+            if (paymentSearchForm && searchBtn && searchResultsSection) {
+                paymentSearchForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    setLoading(searchBtn, true, 'Search');
+                    searchResultsSection.classList.add('hidden');
+                    
+                    const admissionNo = studentSearchInput.value.trim();
+                    if (!admissionNo) {
+                        showMessage('Please enter an Admission No.', 'error');
+                        setLoading(searchBtn, false, 'Search');
+                        return;
+                    }
+                    
+                    try {
+                        const response = await fetch(`${SCRIPT_URL}?action=searchStudentDetails&admissionNo=${encodeURIComponent(admissionNo)}`);
+                        const data = await response.json();
+                        
+                        if (data.status === 'success') {
+                            const student = data.student;
+                            if (studentNameDisplay) studentNameDisplay.textContent = student['Name'];
+                            if (studentAdmissionNoDisplay) studentAdmissionNoDisplay.textContent = admissionNo;
+                            if (studentRollNoDisplay) studentRollNoDisplay.textContent = student['Roll No'];
+                            if (studentSectionDisplay) studentSectionDisplay.textContent = student['Section'];
+                            if (studentFatherNameDisplay) studentFatherNameDisplay.textContent = student['Father Name'];
+                            if (studentSheetDisplay) studentSheetDisplay.textContent = student['Sheet Name'];
+                            
+                            document.getElementById('hidden-admission-no').value = admissionNo;
+                            document.getElementById('hidden-sheet-name').value = student['Sheet Name'];
+                            
+                            searchResultsSection.classList.remove('hidden');
+                            showMessage('Student found!', 'success');
+                        } else {
+                            showMessage('Student not found. Please check the Admission No.', 'error');
+                            searchResultsSection.classList.add('hidden');
+                        }
+                    } catch (error) {
+                        showMessage('An error occurred during search. Please check the console.', 'error');
+                        console.error('Search error:', error);
+                    } finally {
+                        setLoading(searchBtn, false, 'Search');
+                    }
+                });
+            }
+
+            // Handles the payment form submission
+            if (paymentForm && paymentSubmitBtn) {
+                paymentForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    setLoading(paymentSubmitBtn, true, 'Submit Payment');
+
+                    const formData = new FormData(paymentForm);
+                    formData.append('action', 'updatePayment');
+                    const queryParams = new URLSearchParams(formData);
+
+                    try {
+                        const response = await fetch(SCRIPT_URL, {
+                            method: 'POST',
+                            body: queryParams,
+                        });
+                        const data = await response.json();
+                        showMessage(data.message, data.status);
+                        
+                        // Keep the student details section visible and reset only the payment form
+                        if (data.status === 'success') {
+                            paymentForm.reset();
+                        }
+                    } catch (error) {
+                        showMessage('An error occurred. Please check the console.', 'error');
+                        console.error('Payment submission error:', error);
+                    } finally {
+                        setLoading(paymentSubmitBtn, false, 'Submit Payment');
+                    }
+                });
+            }
+
+            // Handles the admission number validation on input change
+            if (admissionNoInput && submitBtn) {
+                admissionNoInput.addEventListener('input', () => {
+                    clearTimeout(admissionCheckTimeout);
+                    const admissionNo = admissionNoInput.value.trim();
+                    
+                    // If the input is empty, reset the button and message and stop
+                    if (admissionNo.length === 0) {
+                        submitBtn.disabled = false;
+                        if (admissionStatus) {
+                            admissionStatus.textContent = '';
+                            admissionStatus.classList.remove('text-green-600', 'text-red-600');
+                        }
+                        return;
+                    }
+
+                    // Set a timeout to avoid checking on every keystroke
+                    admissionCheckTimeout = setTimeout(async () => {
+                        setLoading(submitBtn, true, 'Submit Record');
+                        if (admissionStatus) {
+                            admissionStatus.textContent = 'Checking...';
+                            admissionStatus.classList.remove('text-green-600', 'text-red-600');
+                        }
+                        try {
+                            const response = await fetch(`${SCRIPT_URL}?action=checkAdmissionNo&admissionNo=${encodeURIComponent(admissionNo)}`);
+                            const data = await response.json();
+                            
+                            // Restore button text and appearance after check
+                            setLoading(submitBtn, false, 'Submit Record');
+
+                            if (data.exists) {
+                                if (admissionStatus) {
+                                    admissionStatus.textContent = `A record with this Admission No already exists on sheet "${data.foundOnSheet}".`;
+                                    admissionStatus.classList.add('text-red-600');
+                                }
+                                submitBtn.disabled = true; // Permanently disable for duplicate
+                                submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                            } else {
+                                if (admissionStatus) {
+                                    admissionStatus.textContent = 'New record. Submission will add this to the sheet.';
+                                    admissionStatus.classList.add('text-green-600');
+                                }
+                                submitBtn.disabled = false; // Enable for new record
+                                submitBtn.classList.remove('opacity-50', 'cursor-not-allowed');
+                            }
+                        } catch (error) {
+                            if (admissionStatus) {
+                                admissionStatus.textContent = 'Error checking for duplicates. Please check the console.';
+                                admissionStatus.classList.add('text-red-600');
+                            }
+                            console.error('Admission No check error:', error);
+                            // As a safety measure, disable on error
+                            submitBtn.disabled = true;
+                            submitBtn.classList.add('opacity-50', 'cursor-not-allowed');
+                            setLoading(submitBtn, false, 'Submit Record');
+                        }
+                    }, 500);
+                });
+            }
+
+            // Handles the main student form submission
+            if (studentForm && submitBtn && sheetNameSelect) {
+                studentForm.addEventListener('submit', async (e) => {
+                    e.preventDefault();
+                    setLoading(submitBtn, true, 'Submit Record');
+                    const formData = new FormData(studentForm);
+                    formData.append('action', 'addRecord');
+                    const queryParams = new URLSearchParams(formData);
+                    try {
+                        const response = await fetch(SCRIPT_URL, {
+                            method: 'POST',
+                            body: queryParams,
+                        });
+                        const data = await response.json();
+                        showMessage(data.message, data.status);
+                        if (data.status === 'success') {
+                            studentForm.reset();
+                            sheetNameSelect.value = '';
+                            if (admissionStatus) admissionStatus.textContent = '';
+                            // Re-fetch dashboard stats and pre-populate the next number
+                            await fetchDashboardStats();
+                        }
+                    } catch (error) {
+                        showMessage('An error occurred. Please check the console.', 'error');
+                        console.error('Fetch error:', error);
+                    } finally {
+                        setLoading(submitBtn, false, 'Submit Record');
+                    }
+                });
+            }
+        });
+    </script>
+</body>
+</html>
