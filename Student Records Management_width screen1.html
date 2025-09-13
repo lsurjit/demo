@@ -1,0 +1,454 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Data Submission</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #f3f4f6;
+        }
+        .input-group label {
+            font-weight: 500;
+        }
+        .input-group input, .input-group textarea, .input-group select {
+            display: block;
+            width: 100%;
+            padding: 0.5rem;
+            border-radius: 0.5rem;
+            border: 1px solid #d1d5db;
+            margin-top: 0.5rem;
+            transition: border-color 0.2s;
+        }
+        .input-group input:focus, .input-group textarea:focus, .input-group select:focus {
+            outline: none;
+            border-color: #4b5563;
+        }
+        .input-group input.invalid, .input-group select.invalid {
+            border-color: #ef4444;
+        }
+        .form-message {
+            padding: 1rem;
+            border-radius: 0.5rem;
+            margin-top: 1rem;
+            display: none;
+        }
+        .form-message.success {
+            background-color: #d1fae5;
+            color: #065f46;
+        }
+        .form-message.error {
+            background-color: #fee2e2;
+            color: #991b1b;
+        }
+        .spinner {
+            border: 4px solid rgba(255, 255, 255, 0.3);
+            border-top: 4px solid #ffffff;
+            border-radius: 50%;
+            width: 1.5rem;
+            height: 1.5rem;
+            animation: spin 1s linear infinite;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body class="bg-gray-100">
+
+    <div id="main-container" class="w-full p-4 md:p-6 lg:p-8 bg-white rounded-xl shadow-lg mt-8 mb-8 mx-4 sm:mx-auto sm:max-w-4xl">
+        <!-- Main Form Section -->
+        <div id="form-view">
+            <h1 class="text-xl md:text-2xl font-bold text-center text-gray-800 mb-2">Student Admission Form</h1>
+            <h2 id="spreadsheet-title" class="text-lg md:text-xl font-semibold text-center text-gray-600 mb-4"></h2>
+            <div class="bg-gray-200 p-2 rounded-lg text-center mb-4">
+                <h3 class="text-base font-medium text-gray-700">Total Admissions No.</h3>
+                <span id="admission-count" class="text-3xl font-bold text-gray-800">...</span>
+            </div>
+            <p class="text-center text-gray-500 mb-4 text-sm">Enter the student details below.</p>
+            
+            <form id="data-form" class="space-y-4">
+                <div class="input-group">
+                    <label for="class-select" class="text-gray-700 text-sm">Select Class</label>
+                    <select id="class-select" name="Class" required class="py-2">
+                        <option value="" disabled selected>Select Class</option>
+                        <option value="Class-I">Class-I</option>
+                        <option value="Class-II">Class-II</option>
+                        <option value="Class-III">Class-III</option>
+                        <option value="Class-IV">Class-IV</option>
+                    </select>
+                    <div class="error-message text-red-500 text-sm mt-1 hidden">This field is required.</div>
+                </div>
+
+                <div class="flex flex-col md:flex-row md:space-x-4 space-y-2 md:space-y-0">
+                    <div class="input-group flex-1">
+                        <label for="admission-no" class="text-gray-700 text-sm">Admission No</label>
+                        <input type="text" id="admission-no" name="Admission No" placeholder="e.g., 12345" required class="py-2">
+                        <div id="admission-no-message" class="text-xs mt-1"></div>
+                        <div class="error-message text-red-500 text-sm mt-1 hidden">This field is required.</div>
+                    </div>
+                    <div class="input-group flex-1">
+                        <label for="roll-no" class="text-gray-700 text-sm">Roll No</label>
+                        <input type="text" id="roll-no" name="Roll No" placeholder="e.g., 25" required class="py-2">
+                        <div class="error-message text-red-500 text-sm mt-1 hidden">This field is required.</div>
+                    </div>
+                    <div class="input-group flex-1">
+                        <label for="section" class="text-gray-700 text-sm">Section</label>
+                        <input type="text" id="section" name="Section" placeholder="e.g., A" required class="py-2">
+                        <div class="error-message text-red-500 text-sm mt-1 hidden">This field is required.</div>
+                    </div>
+                </div>
+
+                <div class="flex flex-col md:flex-row md:space-x-4 space-y-2 md:space-y-0">
+                    <div class="input-group flex-1">
+                        <label for="name" class="text-gray-700 text-sm">Name</label>
+                        <input type="text" id="name" name="Name" placeholder="John Doe" required class="py-2">
+                        <div class="error-message text-red-500 text-sm mt-1 hidden">This field is required.</div>
+                    </div>
+                    <div class="input-group flex-1">
+                        <label for="gender" class="text-gray-700 text-sm">Gender</label>
+                        <select id="gender" name="Gender" required class="py-2">
+                            <option value="" disabled selected>Select Gender</option>
+                            <option value="Male">Male</option>
+                            <option value="Female">Female</option>
+                            <option value="Other">Other</option>
+                        </select>
+                        <div class="error-message text-red-500 text-sm mt-1 hidden">This field is required.</div>
+                    </div>
+                </div>
+
+                <div class="input-group">
+                    <label for="father-name" class="text-gray-700 text-sm">Father's Name</label>
+                    <input type="text" id="father-name" name="father Name" placeholder="e.g., Richard Doe" required class="py-2">
+                    <div class="error-message text-red-500 text-sm mt-1 hidden">This field is required.</div>
+                </div>
+                
+                <div class="input-group">
+                    <label for="address" class="text-gray-700 text-sm">Address</label>
+                    <input type="text" id="address" name="Address" placeholder="Enter full address" required class="py-2">
+                    <div class="error-message text-red-500 text-sm mt-1 hidden">This field is required.</div>
+                </div>
+                
+                <div class="flex flex-col md:flex-row md:space-x-4 space-y-2 md:space-y-0">
+                    <div class="input-group flex-1">
+                        <label for="dob" class="text-gray-700 text-sm">Date of Birth</label>
+                        <input type="date" id="dob" name="DoB" required class="py-2">
+                        <div class="error-message text-red-500 text-sm mt-1 hidden">This field is required.</div>
+                    </div>
+                    <div class="input-group flex-1">
+                        <label for="contact-no" class="text-gray-700 text-sm">Contact No</label>
+                        <input type="tel" id="contact-no" name="Contact No" placeholder="e.g., +91-9876543210" required class="py-2">
+                        <div class="error-message text-red-500 text-sm mt-1 hidden">This field is required.</div>
+                    </div>
+                </div>
+                
+                <div class="flex flex-col md:flex-row md:space-x-4 space-y-2 md:space-y-0 mt-4">
+                    <button type="submit" id="submit-button" class="flex-1 flex justify-center items-center py-2 px-4 bg-gray-800 text-white font-semibold rounded-lg hover:bg-gray-700 transition duration-300">
+                        Submit
+                        <div id="spinner" class="spinner ml-2 hidden"></div>
+                    </button>
+                    <button type="button" id="view-report-button" class="flex-1 flex justify-center items-center py-2 px-4 bg-blue-600 text-white font-semibold rounded-lg hover:bg-blue-500 transition duration-300">
+                        View Report
+                        <div id="report-spinner" class="spinner ml-2 hidden"></div>
+                    </button>
+                </div>
+            </form>
+
+            <div id="form-message" class="form-message"></div>
+
+        </div>
+
+        <!-- Report View Section (Initially Hidden) -->
+        <div id="report-view" class="hidden">
+            <button id="back-button" class="mb-4 py-2 px-4 bg-gray-500 text-white font-semibold rounded-lg hover:bg-gray-600 transition duration-300">
+                &larr; Back to Form
+            </button>
+            <h1 class="text-xl md:text-2xl font-bold text-center text-gray-800 mb-4">Student Report</h1>
+            <div class="input-group mb-4">
+                <label for="report-class-select" class="text-gray-700 text-sm">Select Class for Report</label>
+                <select id="report-class-select" class="mt-2">
+                    <option value="" selected>View All Classes</option>
+                    <option value="Class-I">Class-I</option>
+                    <option value="Class-II">Class-II</option>
+                    <option value="Class-III">Class-III</option>
+                    <option value="Class-IV">Class-IV</option>
+                </select>
+            </div>
+            <h3 id="report-title" class="text-lg font-semibold text-gray-800 mt-4"></h3>
+            <div id="report-count" class="text-sm font-medium text-gray-600 mt-2"></div>
+            <div id="report-table-container" class="mt-4"></div>
+        </div>
+    </div>
+
+    <script>
+        // --- IMPORTANT: REPLACE THIS URL WITH YOUR GOOGLE APPS SCRIPT WEB APP URL ---
+        const WEB_APP_URL = "https://script.google.com/macros/s/AKfycbzBHH_ru_GcE9D00SOUpPbEKiZuzB6kOVOhM8thNr9AlHdFmPLNTfqNbp0rWQuP28z3/exec"; 
+
+        const formView = document.getElementById('form-view');
+        const reportView = document.getElementById('report-view');
+        const backButton = document.getElementById('back-button');
+        const form = document.getElementById('data-form');
+        const submitButton = document.getElementById('submit-button');
+        const spinner = document.getElementById('spinner');
+        const formMessage = document.getElementById('form-message');
+        const admissionNoInput = document.getElementById('admission-no');
+        const admissionNoMessage = document.getElementById('admission-no-message');
+        const requiredInputs = document.querySelectorAll('[required]');
+        const spreadsheetTitle = document.getElementById('spreadsheet-title');
+        const admissionCountDisplay = document.getElementById('admission-count');
+        const viewReportButton = document.getElementById('view-report-button');
+        const reportSpinner = document.getElementById('report-spinner');
+        const reportClassSelect = document.getElementById('report-class-select');
+        const reportTableContainer = document.getElementById('report-table-container');
+        const reportTitle = document.getElementById('report-title');
+        const reportCount = document.getElementById('report-count');
+
+        const getSpreadsheetTitleAndCount = async () => {
+            try {
+                const response = await fetch(`${WEB_APP_URL}?action=get_data`);
+                const result = await response.json();
+                if (result.title) {
+                    spreadsheetTitle.textContent = result.title;
+                }
+                if (result.totalCount !== undefined) {
+                    admissionCountDisplay.textContent = result.totalCount;
+                }
+            } catch (error) {
+                console.error("Error fetching spreadsheet data:", error);
+                spreadsheetTitle.textContent = "Data Submission Form";
+                admissionCountDisplay.textContent = "Error";
+            }
+        };
+
+        const validateAdmissionNo = async () => {
+            const admissionNo = admissionNoInput.value;
+
+            if (admissionNo) {
+                admissionNoMessage.textContent = 'Checking...';
+                admissionNoMessage.className = 'text-xs mt-1 text-gray-500';
+                
+                try {
+                    const checkUrl = `${WEB_APP_URL}?AdmissionNo=${encodeURIComponent(admissionNo)}`;
+                    const response = await fetch(checkUrl);
+                    const result = await response.json();
+
+                    if (result.exists) {
+                        admissionNoMessage.textContent = `This Admission No already exists in ${result.sheetName}.`;
+                        admissionNoMessage.className = 'text-xs mt-1 text-red-500';
+                        submitButton.disabled = true;
+                    } else {
+                        admissionNoMessage.textContent = 'Admission No is available.';
+                        admissionNoMessage.className = 'text-xs mt-1 text-green-500';
+                        submitButton.disabled = false;
+                    }
+                } catch (error) {
+                    console.error('Error during validation:', error);
+                    admissionNoMessage.textContent = 'Validation failed. Please try again.';
+                    admissionNoMessage.className = 'text-xs mt-1 text-red-500';
+                    submitButton.disabled = true;
+                }
+            } else {
+                admissionNoMessage.textContent = '';
+                submitButton.disabled = false;
+            }
+        };
+
+        const fetchReportData = async (className = null) => {
+            viewReportButton.disabled = true;
+            reportSpinner.classList.remove('hidden');
+            reportTableContainer.innerHTML = ''; // Clear previous report
+            reportTitle.textContent = 'Loading...';
+            reportCount.textContent = '';
+
+            try {
+                let url = `${WEB_APP_URL}?action=get_report`;
+                if (className) {
+                    url += `&className=${encodeURIComponent(className)}`;
+                }
+
+                const response = await fetch(url);
+                const result = await response.json();
+                
+                if (result.data && result.data.length > 0) {
+                    const headers = result.headers;
+                    const rows = result.data;
+                    const studentCount = rows.length;
+
+                    // Find the index of the "DoB" column for formatting
+                    const dobIndex = headers.indexOf('DoB');
+
+                    let tableHTML = `
+                        <div class="overflow-x-auto rounded-lg shadow-md">
+                            <table class="min-w-full bg-white border border-gray-200">
+                                <thead class="bg-gray-100 border-b">
+                                    <tr>
+                                        ${headers.map(header => `<th class="px-4 py-2 text-left text-xs font-semibold text-gray-600 uppercase tracking-wider">${header}</th>`).join('')}
+                                    </tr>
+                                </thead>
+                                <tbody class="bg-white divide-y divide-gray-200">
+                    `;
+                    
+                    rows.forEach(row => {
+                        let rowCells = '';
+                        row.forEach((cell, index) => {
+                            let cellContent = cell;
+                            // Check if the current cell is the DoB column and if its content looks like a date string
+                            if (index === dobIndex && typeof cell === 'string' && cell.includes('T')) {
+                                const date = new Date(cell);
+                                if (!isNaN(date.getTime())) { // Ensure the date is valid
+                                    const day = String(date.getDate()).padStart(2, '0');
+                                    const month = String(date.getMonth() + 1).padStart(2, '0');
+                                    const year = date.getFullYear();
+                                    cellContent = `${day}-${month}-${year}`;
+                                }
+                            }
+                            rowCells += `<td class="px-4 py-3 whitespace-nowrap text-sm text-gray-800">${cellContent}</td>`;
+                        });
+                        tableHTML += `<tr>${rowCells}</tr>`;
+                    });
+
+                    tableHTML += `
+                                </tbody>
+                            </table>
+                        </div>
+                    `;
+                    reportTableContainer.innerHTML = tableHTML;
+                    reportTitle.textContent = className ? `Report for ${className}` : "Report for All Classes";
+                    reportCount.textContent = `Total Students: ${studentCount}`;
+
+                } else {
+                    reportTableContainer.innerHTML = `<p class="text-center text-gray-500 text-sm">No student data found for this class.</p>`;
+                    reportTitle.textContent = className ? `Report for ${className}` : "Report for All Classes";
+                    reportCount.textContent = `Total Students: 0`;
+                }
+
+            } catch (error) {
+                console.error('Error fetching report:', error);
+                reportTableContainer.innerHTML = `<p class="text-center text-red-500 text-sm">Failed to load report. Please try again.</p>`;
+                reportTitle.textContent = "Failed to Load Report";
+                reportCount.textContent = "";
+            } finally {
+                viewReportButton.disabled = false;
+                reportSpinner.classList.add('hidden');
+            }
+        };
+        
+        const clearValidation = (input) => {
+            input.classList.remove('invalid');
+            const errorMessage = input.parentElement.querySelector('.error-message');
+            if (errorMessage) {
+                errorMessage.classList.add('hidden');
+            }
+        };
+
+        const validateForm = () => {
+            let isValid = true;
+            requiredInputs.forEach(input => {
+                if (!input.value) {
+                    input.classList.add('invalid');
+                    const errorMessage = input.parentElement.querySelector('.error-message');
+                    if (errorMessage) {
+                        errorMessage.classList.remove('hidden');
+                    }
+                    isValid = false;
+                } else {
+                    clearValidation(input);
+                }
+            });
+            return isValid;
+        };
+
+        // Add event listeners
+        admissionNoInput.addEventListener('input', () => {
+            clearValidation(admissionNoInput);
+            validateAdmissionNo();
+        });
+        requiredInputs.forEach(input => input.addEventListener('input', () => {
+            clearValidation(input);
+        }));
+        requiredInputs.forEach(input => input.addEventListener('change', () => {
+            clearValidation(input);
+        }));
+        
+        window.addEventListener('load', getSpreadsheetTitleAndCount);
+        
+        // Show report view
+        viewReportButton.addEventListener('click', () => {
+            formView.classList.add('hidden');
+            reportView.classList.remove('hidden');
+            // Fetch initial report data
+            fetchReportData(reportClassSelect.value || null);
+        });
+
+        // Hide report view and show form view
+        backButton.addEventListener('click', () => {
+            reportView.classList.add('hidden');
+            formView.classList.remove('hidden');
+        });
+
+        reportClassSelect.addEventListener('change', (e) => {
+            const selectedClass = e.target.value;
+            fetchReportData(selectedClass || null);
+        });
+
+        form.addEventListener('submit', async (e) => {
+            e.preventDefault();
+
+            if (!validateForm()) {
+                formMessage.textContent = 'Please fill out all required fields.';
+                formMessage.classList.add('error');
+                formMessage.classList.remove('success');
+                formMessage.style.display = 'block';
+                return;
+            }
+
+            submitButton.disabled = true;
+            submitButton.innerHTML = 'Submitting...';
+            spinner.classList.remove('hidden');
+            formMessage.style.display = 'none';
+
+            const formData = new FormData(form);
+            const data = {};
+            formData.forEach((value, key) => (data[key] = value));
+
+            try {
+                const response = await fetch(WEB_APP_URL, {
+                    method: 'POST',
+                    body: JSON.stringify(data)
+                });
+                
+                const result = await response.json();
+                if (result.status === 'success') {
+                    formMessage.textContent = 'Data Submitted Successfully!';
+                    formMessage.classList.add('success');
+                    formMessage.classList.remove('error');
+                    formMessage.style.display = 'block';
+
+                    form.reset();
+                    admissionNoMessage.textContent = '';
+                    submitButton.disabled = true;
+                    getSpreadsheetTitleAndCount(); // Refresh the count
+                } else {
+                    throw new Error(result.message || 'Submission failed.');
+                }
+
+            } catch (error) {
+                console.error('Error:', error);
+                formMessage.textContent = 'An error occurred. Please try again later.';
+                formMessage.classList.add('error');
+                formMessage.classList.remove('success');
+                formMessage.style.display = 'block';
+            } finally {
+                submitButton.innerHTML = 'Submit';
+                spinner.classList.add('hidden');
+            }
+        });
+    </script>
+</body>
+</html>
